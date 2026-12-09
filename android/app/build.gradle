@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+android {
+    namespace 'com.stickshift.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.stickshift.app'
+        minSdk 24
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.${runNumber}"
+    }
+    // Fixed key so every new build installs as an update over the old one
+    signingConfigs {
+        game {
+            storeFile file('stickshift.keystore')
+            storePassword 'stickshift'
+            keyAlias 'stickshift'
+            keyPassword 'stickshift'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.game
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

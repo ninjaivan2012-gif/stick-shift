@@ -821,7 +821,7 @@ function frame(now){
   updAudio();
 }
 applyAC();requestAnimationFrame(frame);
-if('serviceWorker' in navigator&&location.protocol==='https:'){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&!started){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/StickShiftApp/.test(navigator.userAgent)){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&!started){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 }
 </script>
 </body>
