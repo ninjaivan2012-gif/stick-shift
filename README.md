@@ -4,6 +4,9 @@ A manual-transmission driving simulator for your phone: steer with an on-screen 
 
 **Play:** https://ninjaivan2012-gif.github.io/stick-shift/
 
+## Tilt steering
+Tap **TILT** (top-left) to steer by tilting the phone like a wheel. Settings (⚙) has a sensitivity slider, a reverse-direction switch and RE-CENTER.
+
 ## Install on your phone
 - **iPhone:** open the link in Safari → Share → **Add to Home Screen**
 - **Android:** open the link in Chrome → ⋮ menu → **Install app**

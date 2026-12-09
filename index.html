@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Stick Shift Simulator</title>
-<meta name="claude:search" content="A 3D manual-transmission driving simulator played with touch controls: steer with an on-screen wheel, work the clutch, brake and gas pedals, and drag an H-pattern shifter through six gears and reverse. The car has tire slip, weight transfer, wheelspin, stalling and grinding gears, on a looping race circuit with lap timing. Looks like a sunny racing game with a red sports coupe, trees and a grandstand.">
+<meta name="claude:search" content="A 3D manual-transmission driving simulator played with touch controls: steer with an on-screen wheel, work the clutch, brake and gas pedals, or tilt the phone to steer, and drag an H-pattern shifter through six gears and reverse. The car has tire slip, weight transfer, wheelspin, stalling and grinding gears, on a looping race circuit with lap timing. Looks like a sunny racing game with a red sports coupe, trees and a grandstand.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0f12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,16 +43,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;color:var(--in
 #topl{left:calc(var(--sl) + 12px);top:calc(var(--st) + 10px);display:flex;gap:8px}
 #ign{background:#b3151d;border-color:#ff5a5a;min-width:76px}
 #ign.on{background:rgba(10,12,16,.5);border-color:var(--line)}
+#tiltb.on{background:rgba(255,107,26,.85);border-color:#ffb27a;color:#140800}
 #mini{left:calc(var(--sl) + 12px);top:calc(var(--st) + 62px);width:124px;height:88px;border-radius:12px}
-#lap{left:58%;top:calc(var(--st) + 10px);transform:translateX(-50%);display:flex;gap:16px;padding:5px 16px;border-radius:12px;font-weight:600;font-size:17px;white-space:nowrap;z-index:4}
+#lap{left:calc(var(--sl) + 146px);top:calc(var(--st) + 62px);display:flex;gap:16px;padding:5px 16px;border-radius:12px;font-weight:600;font-size:17px;white-space:nowrap;z-index:4}
 #lap b{color:var(--acc);font-weight:700}#lap small{opacity:.65;font-size:14px;margin-right:4px}
-#hint{position:fixed;left:55%;top:calc(var(--st) + 56px);transform:translateX(-50%);font-weight:600;font-size:18px;text-align:center;max-width:46vw;text-shadow:0 1px 4px #000,0 0 10px #000;z-index:4;pointer-events:none}
+#hint{position:fixed;left:58%;top:calc(var(--st) + 108px);transform:translateX(-50%);font-weight:600;font-size:18px;text-align:center;max-width:46vw;text-shadow:0 1px 4px #000,0 0 10px #000;z-index:4;pointer-events:none}
 #msg{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);font-weight:800;font-size:clamp(26px,6vh,42px);letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.8);opacity:0;transition:opacity .25s;pointer-events:none;z-index:4;white-space:nowrap}
 #tach{right:calc(var(--sr) + 10px);top:calc(var(--st) + 6px);width:var(--tach);height:var(--tach);pointer-events:none;z-index:4}
 @media (max-width:900px){#lap .last{display:none}}
 </style>
 <div id="topl" class="ctl">
   <div id="ign" class="btn glass">START</div>
+  <div id="tiltb" class="btn glass">TILT</div>
   <div id="cam" class="btn glass">CAM</div>
   <div id="reset" class="btn glass">RESET</div>
   <div id="setb" class="btn glass" aria-label="Settings">⚙</div>
@@ -67,6 +69,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;color:var(--in
 #wheel{left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + 12px);width:var(--ws);height:var(--ws);border-radius:50%}
 #wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
 #clutch{left:calc(var(--sl) + 24px + var(--ws));bottom:calc(var(--sb) + 12px);width:var(--cw);height:var(--ch)}
+body.tilt #wheel{display:none}
+body.tilt #clutch{left:calc(var(--sl) + 16px);width:calc(var(--cw) * 1.5);height:calc(var(--ch) * 1.05)}
 .pedal{border-radius:14px;overflow:hidden;background:var(--glass) repeating-linear-gradient(0deg,transparent 0 13px,rgba(255,255,255,.07) 13px 16px);border:1px solid var(--line)}
 .pedal .fill{position:absolute;left:0;right:0;bottom:0;height:0%;opacity:.75}
 .pedal span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:700;font-size:14px;letter-spacing:.05em;text-shadow:0 1px 3px #000}
@@ -114,7 +118,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;color:var(--in
 #rot svg{width:90px;height:90px}
 @media (orientation:portrait) and (max-width:820px){#rot{display:flex}}
 #setp{display:none;background:rgba(0,0,0,.55)}
-#setp .card{max-width:420px;background:#15171c;border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+#setp .card{max-height:100%;overflow:auto;max-width:440px;background:#15171c;border:1px solid var(--line);border-radius:18px;padding:18px 20px}
 #setp h2{margin:0 0 10px;font-size:28px}
 #setp .tog{margin:10px 0}
 .sw{display:flex;gap:10px;margin:10px 0 16px}
@@ -125,7 +129,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;color:var(--in
   <h1>STICK <em>SHIFT</em></h1>
   <p class="sub">A manual-transmission driving sim. Real clutch, real gears, real grip — and it will stall if you dump the clutch.</p>
   <div class="cols">
-    <div><b>Left thumb</b>Slide on the wheel to steer. The CLUTCH sits right beside it — touch higher on any pedal to press it further.</div>
+    <div><b>Left thumb</b>Slide on the wheel to steer, or tap TILT to steer by tilting the phone. The CLUTCH sits right beside it — touch higher on any pedal to press it further.</div>
     <div><b>Right thumb</b>Drag the knob through the H-gate to shift. BRAKE and GAS are on the far right. Hold E-BRAKE to kick the rear out.</div>
     <div><b>First launch</b>Hold the clutch, tap START, drag into 1st. Then slide slowly down off the clutch while you feed in gas.</div>
   </div>
@@ -137,6 +141,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;color:var(--in
 <div id="rot" class="ov"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 12a9 9 0 0 1 4-7.5M21 12a9 9 0 0 1-4 7.5"/></svg>Turn your phone sideways to drive</div>
 <div id="setp" class="ov"><div class="card">
   <h2>Settings</h2>
+  <label class="tog"><input type="checkbox" id="sTilt"> Tilt phone to steer</label>
+  <div id="tiltOpts" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-left:30px">
+    <label class="tog"><input type="checkbox" id="sInv"> Reverse tilt direction</label>
+    <div class="btn glass" id="recal" style="font-size:15px">RE-CENTER</div>
+  </div>
+  <label style="display:block;font-size:17px;margin:12px 0 4px">Steering sensitivity: <b id="sensV" style="color:var(--acc)"></b></label>
+  <input type="range" id="sSens" min="1" max="10" step="1" style="width:100%;accent-color:var(--acc);height:28px">
+  <div style="display:flex;justify-content:space-between;font-size:14px;opacity:.65;margin-bottom:6px"><span>Calm</span><span>Twitchy</span></div>
   <label class="tog"><input type="checkbox" id="sAC"> Auto-clutch assist</label>
   <label class="tog"><input type="checkbox" id="sABS"> ABS (anti-lock brakes)</label>
   <label class="tog"><input type="checkbox" id="sMPH"> Show speed in mph</label>
@@ -154,7 +166,7 @@ const PI=Math.PI;
 const wrapA=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 
 /* ---------------- settings ---------------- */
-const S={autoClutch:false,abs:true,mph:true,paint:0};
+const S={autoClutch:false,abs:true,mph:true,paint:0,tilt:false,inv:false,sens:5};
 try{Object.assign(S,JSON.parse(localStorage.getItem('stickshift.s')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('stickshift.s',JSON.stringify(S))}catch(e){}};
 const PAINTS=[0xb3121b,0xf2b705,0x1d4fd8,0xe9ecef,0x15171b,0x1f7a4a];
@@ -531,7 +543,7 @@ const MAXW=3.4;let wAng=0,wHeld=false;
 {
   const el=$('wheel');let pid=null,sx=0,sa=0;
   el.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;try{el.setPointerCapture(pid)}catch(_){}sx=e.clientX;sa=wAng;wHeld=true;e.preventDefault()});
-  el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const w=el.getBoundingClientRect().width;wAng=clamp(sa+(e.clientX-sx)/w*4.4,-MAXW,MAXW)});
+  el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const w=el.getBoundingClientRect().width;wAng=clamp(sa+(e.clientX-sx)/w*4.4*(0.55+S.sens*0.09),-MAXW,MAXW)});
   const end=e=>{if(e.pointerId===pid){pid=null;wHeld=false}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 }
 /* handbrake */
@@ -588,14 +600,14 @@ $('ign').addEventListener('pointerdown',()=>{initAudio();
 $('cam').addEventListener('pointerdown',()=>{camMode=(camMode+1)%3;showMsg(['CHASE CAM','HOOD CAM','WIDE CAM'][camMode])});
 $('reset').addEventListener('pointerdown',()=>{const i=nearest(car.X,car.Y,-1);resetCar(i,true);sh.kx=2;sh.ky=0;showMsg('BACK ON TRACK')});
 const setp=$('setp');
-$('setb').addEventListener('click',()=>{$('sAC').checked=S.autoClutch;$('sABS').checked=S.abs;$('sMPH').checked=S.mph;paintUI();setp.style.display='flex'});
-$('setx').addEventListener('click',()=>{S.autoClutch=$('sAC').checked;S.abs=$('sABS').checked;S.mph=$('sMPH').checked;saveS();setp.style.display='none';applyAC()});
+$('setb').addEventListener('click',()=>{$('sTilt').checked=S.tilt;$('sInv').checked=S.inv;$('sSens').value=S.sens;$('sensV').textContent=S.sens;$('tiltOpts').style.opacity=S.tilt?1:.4;$('sAC').checked=S.autoClutch;$('sABS').checked=S.abs;$('sMPH').checked=S.mph;paintUI();setp.style.display='flex'});
+$('setx').addEventListener('click',()=>{S.inv=$('sInv').checked;S.sens=+$('sSens').value;S.autoClutch=$('sAC').checked;S.abs=$('sABS').checked;S.mph=$('sMPH').checked;saveS();setp.style.display='none';applyAC()});
 function paintUI(){$('paint').innerHTML=PAINTS.map((p,i)=>`<i data-i="${i}" class="${i===S.paint?'sel':''}" style="background:#${p.toString(16).padStart(6,'0')}"></i>`).join('')}
 $('paint').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;S.paint=+i;paintMat.color.setHex(PAINTS[S.paint]);paintUI();saveS()});
 function applyAC(){$('clutch').style.opacity=S.autoClutch?.35:1}
 $('ac0').checked=S.autoClutch;
 $('go').addEventListener('click',async()=>{
-  S.autoClutch=$('ac0').checked;saveS();applyAC();initAudio();if(AC&&AC.state==='suspended')AC.resume();
+  S.autoClutch=$('ac0').checked;saveS();applyAC();initAudio();if(S.tilt)enableTilt();if(AC&&AC.state==='suspended')AC.resume();
   $('start').style.display='none';started=true;
   try{await document.documentElement.requestFullscreen?.()}catch(e){}
   try{await screen.orientation?.lock?.('landscape')}catch(e){}
@@ -603,6 +615,25 @@ $('go').addEventListener('click',async()=>{
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(!AC)return;document.hidden?AC.suspend():AC.resume()});
 
+/* tilt steering */
+const tilt={ang:null,ang0:null,last:0,val:0};let motionOn=false;
+function onMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null||g.y==null)return;const a=Math.atan2(g.y,g.x);tilt.ang=a;tilt.last=performance.now();if(tilt.ang0==null)tilt.ang0=a}
+function recenter(){tilt.ang0=tilt.ang}
+async function enableTilt(){
+  try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){S.tilt=false;saveS();applyTilt();showMsg('MOTION ACCESS DENIED','#ff5050');return}}}catch(e){}
+  if(!motionOn){addEventListener('devicemotion',onMotion);motionOn=true}
+  tilt.ang0=null;tilt.val=0;
+  setTimeout(()=>{if(S.tilt&&performance.now()-tilt.last>1500)showMsg('NO TILT SENSOR — OPEN THE INSTALLED APP','#ffb020')},1800);
+}
+function applyTilt(){document.body.classList.toggle('tilt',S.tilt);$('tiltb').classList.toggle('on',S.tilt);$('tiltb').textContent=S.tilt?'TILT ON':'TILT'}
+function setTilt(on){S.tilt=on;saveS();applyTilt();if(on){enableTilt();showMsg('TILT STEERING ON — HOLD LEVEL')}else showMsg('TOUCH WHEEL STEERING')}
+$('tiltb').addEventListener('click',()=>setTilt(!S.tilt));
+$('sTilt').addEventListener('change',e=>{setTilt(e.target.checked);$('tiltOpts').style.opacity=S.tilt?1:.4});
+$('sInv').addEventListener('change',e=>{S.inv=e.target.checked;saveS()});
+$('sSens').addEventListener('input',e=>{S.sens=+e.target.value;$('sensV').textContent=S.sens;saveS()});
+$('recal').addEventListener('click',()=>{recenter();showMsg('CENTERED')});
+addEventListener('orientationchange',()=>{tilt.ang0=null});
+applyTilt();
 let msgT=0;const msgEl=$('msg');
 function showMsg(t,col){msgEl.textContent=t;msgEl.style.color=col||'#fff';msgEl.style.opacity=1;msgT=performance.now()+1300}
 function stalled(){showMsg('STALLED','#ffb020');buzz(120)}
@@ -699,8 +730,13 @@ function collide(){
 function updateInputs(dt){
   const kbSteer=keyInputs(dt);
   // steering wheel self-centres when released
-  if(!wHeld&&!kbSteer){const v=Math.abs(car.vx);wAng*=Math.max(0,1-dt*(1.5+v*0.18))}
-  let steer=-wAng/MAXW;if(kbSteer||Math.abs(kv.steer)>0.01)steer=kv.steer;
+  if(!wHeld&&!kbSteer&&!S.tilt){const v=Math.abs(car.vx);wAng*=Math.max(0,1-dt*(1.5+v*0.18))}
+  let steer=-wAng/MAXW;
+  if(S.tilt&&tilt.ang!=null&&tilt.ang0!=null){
+    const full=(62-(S.sens-1)*5.2)*PI/180;let d=wrapA(tilt.ang-tilt.ang0);d=Math.sign(d)*Math.max(0,Math.abs(d)-0.025);
+    const tgt=clamp((S.inv?1:-1)*d/full,-1,1);tilt.val+=(tgt-tilt.val)*Math.min(1,dt*14);steer=tilt.val;wAng=-steer*MAXW;
+  }
+  if(kbSteer||Math.abs(kv.steer)>0.01)steer=kv.steer;
   inp.steer=Math.sign(steer)*Math.pow(Math.abs(steer),1.3);
   inp.gas=Math.max(ptr.gas,kv.gas);inp.brake=Math.max(ptr.brake,kv.brake);inp.clutch=Math.max(ptr.clutch,kv.clutch);inp.hb=Math.max(ptr.hb||0,K.Space?1:0);
   // auto clutch
@@ -785,7 +821,7 @@ function frame(now){
   updAudio();
 }
 applyAC();requestAnimationFrame(frame);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&!started){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 }
 </script>
 </body>
